@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gpecommerce-backend
+  datasource:
+    # stringtype=unspecified lets Postgres implicitly cast String params to native enum columns
+    url: jdbc:postgresql://localhost:5432/gpecommerce?stringtype=unspecified
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-in-production-min-32-chars}
+    access-token-expiry-ms: 900000        # 15 minutes
+    refresh-token-expiry-ms: 604800000    # 7 days
+  cart:
+    price-lock-minutes: 10
+  pricing:
+    gst-percentage: 3.0
+  gold-rate:
+    refresh-interval-ms: 300000           # 5 minutes (FR-01)
+  order:
+    pan-mandatory-threshold: 200000
+  cors:
+    allowed-origins: http://localhost:5173
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
