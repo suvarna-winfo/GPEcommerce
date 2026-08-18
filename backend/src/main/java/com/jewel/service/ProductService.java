@@ -8,11 +8,15 @@ import com.jewel.entity.enums.Karatage;
 import com.jewel.entity.enums.MetalType;
 import com.jewel.exception.ResourceNotFoundException;
 import com.jewel.repository.ProductRepository;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,7 +27,22 @@ public class ProductService {
     private final PricingService pricingService;
 
     public Page<ProductDTO> search(String category, MetalType metalType, Karatage karatage, Pageable pageable) {
-        return productRepository.search(category, metalType, karatage, pageable).map(this::toDto);
+        // Build predicates only for provided filters so null params are never bound
+        // (avoids Postgres "could not determine data type of parameter" under stringtype=unspecified).
+        Specification<Product> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (category != null && !category.isBlank()) {
+                predicates.add(cb.equal(root.get("category"), category));
+            }
+            if (metalType != null) {
+                predicates.add(cb.equal(root.get("metalType"), metalType));
+            }
+            if (karatage != null) {
+                predicates.add(cb.equal(root.get("karatage"), karatage));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return productRepository.findAll(spec, pageable).map(this::toDto);
     }
 
     public ProductDetailsDTO getDetails(UUID productId) {

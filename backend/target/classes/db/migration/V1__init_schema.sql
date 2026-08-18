@@ -19,7 +19,7 @@ CREATE TABLE customers (
     email       VARCHAR(150) NOT NULL UNIQUE,
     phone       VARCHAR(15) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    pan_number  CHAR(10),
+    pan_number  VARCHAR(10),
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT chk_customers_pan_format CHECK (pan_number IS NULL OR pan_number ~ '^[A-Z]{5}[0-9]{4}[A-Z]{1}$')
 );
@@ -32,7 +32,7 @@ CREATE TABLE addresses (
     line2       VARCHAR(200),
     city        VARCHAR(100) NOT NULL,
     state       VARCHAR(100) NOT NULL,
-    pincode     CHAR(6) NOT NULL,
+    pincode     VARCHAR(6) NOT NULL,
     is_default  BOOLEAN NOT NULL DEFAULT false,
     CONSTRAINT chk_addresses_pincode_format CHECK (pincode ~ '^[0-9]{6}$')
 );
@@ -98,7 +98,7 @@ CREATE TABLE orders (
     subtotal_amount   NUMERIC(14, 2) NOT NULL,
     gst_amount        NUMERIC(14, 2) NOT NULL,
     total_amount      NUMERIC(14, 2) NOT NULL,
-    pan_number        CHAR(10),
+    pan_number        VARCHAR(10),
     CONSTRAINT chk_orders_pan_required CHECK (total_amount <= 200000 OR pan_number IS NOT NULL)
 );
 CREATE INDEX idx_orders_customer_id ON orders(customer_id);
@@ -141,7 +141,7 @@ CREATE INDEX idx_shipments_order_id ON shipments(order_id);
 -- serviceable_pincodes
 CREATE TABLE serviceable_pincodes (
     id                        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    pincode                   CHAR(6) NOT NULL UNIQUE,
+    pincode                   VARCHAR(6) NOT NULL UNIQUE,
     is_serviceable            BOOLEAN NOT NULL DEFAULT true,
     estimated_delivery_days   INTEGER NOT NULL DEFAULT 5,
     CONSTRAINT chk_serviceable_pincodes_format CHECK (pincode ~ '^[0-9]{6}$')

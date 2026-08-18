@@ -1,0 +1,56 @@
+<context>
+# Overview
+The E-Commerce Jewellery & Gold Purchasing Platform is a responsive web application that lets customers browse gold/jewellery products, view live/configured gold prices, add products to a cart with price-lock protection, place secure orders, and track deliveries end-to-end. It solves the lack of price transparency and complex pricing (weight × live rate + making charges + GST) inherent in online gold buying, while protecting both the business and the customer from price volatility during checkout. Primary users are registered/guest customers browsing and purchasing jewellery online.
+
+# Core Features
+- Live Gold Price Display: Fetches and displays live gold rates (24K/22K/18K) every 5 minutes, with Admin-configurable fallback rates when the feed is down.
+- Product Catalog & Filtering: Browse/filter jewellery by category, metal type, karatage, weight, and price range.
+- Dynamic Price Breakdown: Product detail page computes Final Price = (Gross Weight − Stone Weight) × Live Karat Rate + Making Charge + Stone Charge + GST.
+- Cart with Price-Lock Timer: Adding to cart reserves inventory and locks price for 10 minutes; expiry triggers a refresh prompt.
+- Checkout: Delivery address entry, pincode serviceability validation, conditional mandatory PAN capture for orders > ₹2,00,000.
+- Payments: Multiple payment modes (Card, UPI, NetBanking, EMI) via a PCI-DSS Level 1 compliant gateway; success generates Order ID, invoice, and SMS/Email notification.
+- Order Tracking: Step-by-step shipment timeline (Ordered → Packed → Shipped → Out for Delivery → Delivered) under "My Orders".
+- Order History: List of past/active orders with status tags.
+
+# User Experience
+- Personas: Guest User (browse only), Registered Customer (browse, cart, checkout, track), System Administrator (manage fallback gold rates/pricing rules, not part of this customer-facing frontend scope).
+- Key Flows: Browse/Filter → Product Detail (price breakdown) → Add to Cart (price lock) → Enter Address/Validate Pincode → Checkout (PAN if applicable) → Pay → Track Order.
+- UI/UX: Mobile-first, WCAG 2.1 AA accessible, premium/trust-building visuals appropriate for high-value purchases, real-time price-lock countdown and inline validation feedback.
+</context>
+<PRD>
+# Technical Architecture
+- Tech Stack: Java 17 / Spring Boot 3.x backend (Layered Architecture: Controller → Service → Repository → Entity), PostgreSQL database, React 18 + TypeScript + Vite frontend, PrimeReact + Tailwind CSS, React Router v6, React Query, React Hook Form, Axios, JWT-based stateless auth.
+- Data Models (PostgreSQL): customers, addresses, products, gold_rates, carts, cart_items, orders, order_items, payments, shipments, serviceable_pincodes — full DDL with enums, constraints (PAN regex, pincode format, PAN-mandatory-above-₹2,00,000 check), and indexes defined in docs/TDD.md Section 4.
+- APIs: REST under /api/v1 — GET /pricing/gold-rate, GET /products/search, GET /products/{id}, POST /cart/items, GET /logistics/serviceability/{pincode}, POST /orders, POST /orders/{id}/payment-callback, GET /orders/{id}/tracking, GET /orders/search. Full contract in docs/TDD.md Section 5.
+- Frontend Architecture: Feature-sliced structure (catalog, product-detail, cart, checkout, orders, auth, pricing), React Query for server state, Context+useReducer for cart/price-lock state, React Hook Form for validation, route-level code splitting and protected routes. Details in docs/Frontend TDD.md.
+- Security: TLS 1.3, AES-256 for PII/PAN at rest, no raw card data client-side (delegated to payment gateway), CSP headers, JWT with httpOnly refresh cookies.
+- Non-Functional: API responses < 800ms, support 10,000 concurrent sessions, WCAG 2.1 AA accessibility, microservice-ready/auto-scaling architecture for festive traffic surges.
+
+# Development Roadmap
+- Phase 1 (Foundation): Database schema and migrations (all tables/enums per TDD Section 4); base Spring Boot project structure (entities, repositories, DTOs, exception handling); base React app scaffold (routing, layout, design tokens, API client).
+- Phase 2 (Catalog & Pricing): Product catalog CRUD (read) + filtering/search APIs and UI; Live Gold Rate service (feed integration + admin fallback + 5-min refresh) and ticker/price breakdown UI; product detail page with dynamic price calculation.
+- Phase 3 (Cart & Checkout): Cart service with 10-minute price-lock enforcement and inventory reservation; cart UI with countdown timer; address management and pincode serviceability check; checkout form with conditional PAN validation.
+- Phase 4 (Payments & Orders): Payment gateway integration (initiate/callback), order creation and status transitions, invoice generation, SMS/Email notifications; order history UI.
+- Phase 5 (Delivery Tracking): Logistics/courier API integration, shipment status webhook handling, order tracking timeline UI.
+- Phase 6 (Non-Functional Hardening): Security hardening (CSP, encryption, PCI-DSS scope validation), accessibility audit (WCAG 2.1 AA), performance testing/tuning, CI/CD pipeline, monitoring/logging, edge-case handling (API outages, stock race conditions, price fluctuations, transit exceptions) per docs/FRD.md Section 3.4.
+
+# Logical Dependency Chain
+1. Database schema and backend project scaffolding must exist before any service/API work.
+2. Gold rate service and product catalog must exist before product detail pricing and cart features (cart depends on live/locked pricing).
+3. Cart and price-lock must be complete before checkout (checkout consumes locked cart totals).
+4. Checkout/address/pincode validation must precede payment integration (order creation requires valid address and PAN rule evaluation).
+5. Payment success must precede order confirmation, invoicing, and shipment dispatch.
+6. Shipment/tracking depends on order creation and payment confirmation.
+7. Non-functional hardening (security, performance, accessibility) is applied incrementally per feature but finalized after core flows (browse → cart → checkout → pay → track) are functionally complete.
+
+# Risks and Mitigations
+- Gold price volatility during checkout: mitigated by 10-minute price lock and fallback rate configuration.
+- Payment gateway/logistics API outages: mitigated by graceful degradation, cached last-known-good rates, and retry/alerting.
+- High-value transaction compliance (PAN/KYC): enforced via backend validation as source of truth, mirrored in frontend for UX.
+- Stock race conditions: mitigated by inventory reservation at cart-lock time and real-time out-of-stock notifications.
+
+# Appendix
+- Full functional specification: docs/FRD.md
+- Full-stack technical design (backend, database DDL, API contract): docs/TDD.md
+- Frontend-only technical design: docs/Frontend TDD.md
+</PRD>

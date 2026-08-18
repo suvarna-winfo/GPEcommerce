@@ -21,6 +21,7 @@ public class CartController {
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
     public CartDTO addItem(@AuthenticationPrincipal String customerId, @Valid @RequestBody AddToCartRequestDTO request) {
+        System.out.println("++++++++++++ cart controller ++++++++++++");
         return cartService.addItem(UUID.fromString(customerId), request);
     }
 

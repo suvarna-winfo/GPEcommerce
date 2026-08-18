@@ -49,4 +49,9 @@ public class Cart {
             status = CartStatus.ACTIVE;
         }
     }
+
+    public Cart getUser() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getUser'");
+    }
 }

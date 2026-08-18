@@ -1,0 +1,83 @@
+# =========================
+# SPRING BOOT / JAVA
+# =========================
+
+target/
+*.class
+*.log
+
+# Maven
+.mvn/
+!mvnw
+!mvnw.cmd
+
+# Gradle
+.gradle/
+build/
+
+# Java IDE
+.idea/
+*.iml
+
+# =========================
+# REACT / NODE
+# =========================
+
+node_modules/
+frontend/node_modules/
+
+# React / Vite build
+frontend/dist/
+frontend/build/
+
+# npm / yarn / pnpm logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# ENVIRONMENT VARIABLES
+# =========================
+
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Keep .env.example
+!.env.example
+
+# =========================
+# VS CODE
+# =========================
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# =========================
+# TEST / COVERAGE
+# =========================
+
+coverage/
+.nyc_output/
+
+# =========================
+# TEMPORARY FILES
+# =========================
+
+*.tmp
+*.temp
+*.swp
+*.swo

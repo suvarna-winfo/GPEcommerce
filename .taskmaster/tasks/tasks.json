@@ -1,0 +1,300 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Set up backend project scaffolding",
+        "description": "Initialize Spring Boot 3.x (Java 17) project with layered architecture package structure (controller, service, repository, entity, dto, exception) per TDD Section 3.4.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [],
+        "details": "Create Maven project, configure application.yml (PostgreSQL datasource, JWT secrets), set up global exception handler, base package com.jewel.*.",
+        "testStrategy": "Verify application boots successfully and health-check endpoint responds.",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Set up frontend project scaffolding",
+        "description": "Initialize React 18 + TypeScript + Vite project with feature-sliced folder structure (app, components, features, services, hooks, context, utils, types) per Frontend TDD Section 3.1.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [],
+        "details": "Configure Tailwind CSS, PrimeReact, React Router v6, React Query, Axios instance with interceptors, path aliases in tsconfig/vite config.",
+        "testStrategy": "Verify dev server starts and a placeholder route renders.",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Implement PostgreSQL database schema",
+        "description": "Create all tables, enum types, constraints, and indexes defined in TDD Section 4.12 (customers, addresses, products, gold_rates, carts, cart_items, orders, order_items, payments, shipments, serviceable_pincodes).",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [1],
+        "details": "Use Flyway/Liquibase migrations to apply the DDL script. Enable pgcrypto extension for gen_random_uuid().",
+        "testStrategy": "Run migrations against a local PostgreSQL instance and verify all tables/constraints are created without error.",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Generate JPA entities and repositories",
+        "description": "Generate Spring Data JPA entity classes and repository interfaces mapping to all Section 4 tables.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [3],
+        "details": "Map enums to Java enums, use UUID as ID type, define relationships (customer-addresses, cart-cart_items, order-order_items, order-payments, order-shipments).",
+        "testStrategy": "Repository integration tests using Testcontainers/PostgreSQL verifying CRUD operations.",
+        "subtasks": []
+      },
+      {
+        "id": 5,
+        "title": "Build Live Gold Rate service (FR-01)",
+        "description": "Implement backend service that fetches live gold rates every 5 minutes from a third-party feed, persists to gold_rates table, and falls back to Admin-configured static rate on feed downtime.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [4],
+        "details": "Scheduled job (@Scheduled) polling external Gold Rate API; GET /api/v1/pricing/gold-rate endpoint returning latest rate per karatage.",
+        "testStrategy": "Unit test fallback logic when feed call fails; integration test endpoint returns correct latest rate.",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Build Live Gold Rate ticker UI",
+        "description": "Frontend component displaying live gold rates (24K/22K/18K) polled every 5 minutes via React Query.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [2, 5],
+        "details": "Custom ticker component in header, using refetchInterval per Frontend TDD Section 5.",
+        "testStrategy": "Component test verifying re-render on updated rate data; visual check in header across breakpoints.",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Implement Product Catalog APIs",
+        "description": "Build GET /api/v1/products/search (filters: category, metalType, karatage, price range, pagination) and GET /api/v1/products/{id} with computed price breakdown.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [4, 5],
+        "details": "Price formula: (Gross Weight − Stone Weight) × Live Karat Rate + Making Charge + Stone Charge + 3% GST (FR-02).",
+        "testStrategy": "Unit tests for pricing formula edge cases; integration tests for filter combinations and pagination.",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Build Product Listing (Catalog) page",
+        "description": "Frontend catalog page with filters (metal type, karatage, occasion, price range), sorting, and pagination.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [6, 7],
+        "details": "Feature module features/catalog using DataView/Grid components, query params synced to filters.",
+        "testStrategy": "Integration test with mocked API (MSW) verifying filter changes trigger correct queries.",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "Build Product Detail page with price breakdown",
+        "description": "Frontend PDP showing image gallery and dynamic price breakdown (metal cost, making charge, stone charge, GST) per US-03.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [7],
+        "details": "Feature module features/product-detail; reusable PriceBreakdown widget.",
+        "testStrategy": "Component test verifying computed breakdown matches API response fields.",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Implement Cart service with price-lock (FR-03)",
+        "description": "Build POST /api/v1/cart/items to reserve inventory and set a 10-minute price_lock_expires_at on the cart, enforcing stock availability.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [4, 7],
+        "details": "Cart status transitions: ACTIVE → LOCKED → EXPIRED/CONVERTED. Reject with 400 if stock_quantity = 0.",
+        "testStrategy": "Unit test timer expiry logic; integration test concurrent add-to-cart for last-unit race condition.",
+        "subtasks": []
+      },
+      {
+        "id": 11,
+        "title": "Build Cart UI with price-lock countdown timer",
+        "description": "Frontend cart drawer/page displaying items, quantity management, and a live countdown from priceLockExpiresAt with expiry refresh prompt.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [8, 10],
+        "details": "Feature module features/cart; CartContext + useReducer for client state; PriceLockTimer component.",
+        "testStrategy": "Component test simulating timer expiry and verifying refresh-prompt UI appears.",
+        "subtasks": []
+      },
+      {
+        "id": 12,
+        "title": "Implement Pincode Serviceability API",
+        "description": "Build GET /api/v1/logistics/serviceability/{pincode} validating 6-digit pincode against serviceable_pincodes table.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [4],
+        "details": "Returns serviceable flag and estimated delivery days; 400 on invalid pincode format.",
+        "testStrategy": "Unit tests for regex validation and serviceable/non-serviceable lookup paths.",
+        "subtasks": []
+      },
+      {
+        "id": 13,
+        "title": "Build Checkout page (address, pincode, PAN)",
+        "description": "Frontend checkout form: delivery address entry/selection, pincode serviceability check, and conditional mandatory PAN field for orders > ₹2,00,000.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [11, 12],
+        "details": "Feature module features/checkout using React Hook Form + schema validation mirroring Business Rules (FRD Section 3.2.3.2).",
+        "testStrategy": "Integration test verifying PAN field becomes required/validated once cart total exceeds ₹2,00,000.",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Implement Order creation API (checkout)",
+        "description": "Build POST /api/v1/orders validating price-lock validity, PAN-mandatory rule, and pincode serviceability, creating order in PAYMENT_PENDING status.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [10, 12],
+        "details": "Persist orders + order_items from locked cart; return 400 with specific error messages per FRD Business Rules table on validation failure.",
+        "testStrategy": "Integration tests for expired price-lock, missing PAN above threshold, and non-serviceable pincode rejection paths.",
+        "subtasks": []
+      },
+      {
+        "id": 15,
+        "title": "Integrate Payment Gateway and callback handling",
+        "description": "Implement payment initiation (Card/UPI/NetBanking/EMI) and POST /api/v1/orders/{id}/payment-callback to update order to PAID, generate invoice, and trigger SMS/Email notification on success.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [14],
+        "details": "No raw card data touches backend/frontend; delegate to PCI-DSS Level 1 compliant gateway hosted UI/SDK.",
+        "testStrategy": "Integration test simulating gateway success/failure callbacks and verifying order/payment status transitions.",
+        "subtasks": []
+      },
+      {
+        "id": 16,
+        "title": "Build Payment Confirmation page",
+        "description": "Frontend page showing order summary, invoice download link, and success/failure states after payment.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [13, 15],
+        "details": "Consumes payment-callback result; handles both success and failure UX paths.",
+        "testStrategy": "Component test for both success and failure render paths.",
+        "subtasks": []
+      },
+      {
+        "id": 17,
+        "title": "Integrate Logistics/Courier API and shipment dispatch",
+        "description": "On payment success, dispatch shipping order to logistics API and persist shipment record with waybill number and initial tracking_status = ORDERED.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [15],
+        "details": "Handle courier webhook updates to progress tracking_status through PACKED → SHIPPED → OUT_FOR_DELIVERY → DELIVERED, and TRANSIT_EXCEPTION handling.",
+        "testStrategy": "Integration test simulating webhook payloads for each status transition including transit exception.",
+        "subtasks": []
+      },
+      {
+        "id": 18,
+        "title": "Implement Order Tracking and Order History APIs",
+        "description": "Build GET /api/v1/orders/{id}/tracking (shipment timeline) and GET /api/v1/orders/search (customer order history with filters).",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [17],
+        "details": "Tracking DTO maps shipment status sequence for timeline UI; search supports status/date range filters.",
+        "testStrategy": "Integration tests verifying correct timeline ordering and history filter results.",
+        "subtasks": []
+      },
+      {
+        "id": 19,
+        "title": "Build My Orders and Order Tracking UI",
+        "description": "Frontend order history table (DataTable with status Tags) and order tracking page with step-by-step timeline (Steps/Timeline component).",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [16, 18],
+        "details": "Feature module features/orders; protected routes /orders and /orders/:orderId/track.",
+        "testStrategy": "Component test verifying timeline renders correct completed/pending steps per tracking status.",
+        "subtasks": []
+      },
+      {
+        "id": 20,
+        "title": "Implement Authentication (Login/Register/OTP)",
+        "description": "Build JWT-based stateless authentication flow with OTP verification; issue access token + httpOnly refresh cookie.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [4],
+        "details": "features/auth module frontend; backend auth endpoints and JWT filter/interceptor.",
+        "testStrategy": "Integration test for login/OTP success and failure paths; verify protected routes reject unauthenticated requests.",
+        "subtasks": []
+      },
+      {
+        "id": 21,
+        "title": "Apply route guards and protected routes",
+        "description": "Implement ProtectedRoute wrapper restricting Checkout, Orders, and Account pages to authenticated customers, redirecting to /login otherwise.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [20],
+        "details": "Preserve intended destination for post-login redirect.",
+        "testStrategy": "E2E test verifying unauthenticated access to /checkout redirects to /login and returns after auth.",
+        "subtasks": []
+      },
+      {
+        "id": 22,
+        "title": "Security hardening pass",
+        "description": "Apply TLS 1.3, AES-256 encryption for PII/PAN at rest, CSP headers, dependency vulnerability scanning, and PCI-DSS scope validation.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [15, 20],
+        "details": "Per FRD Section 3.3.2 and Frontend TDD Section 8; run SAST (ESLint security plugin/Snyk) in CI.",
+        "testStrategy": "Security audit checklist (Frontend TDD Appendix 9.4) passes with no High/Critical findings.",
+        "subtasks": []
+      },
+      {
+        "id": 23,
+        "title": "Accessibility audit and remediation",
+        "description": "Achieve WCAG 2.1 AA compliance across core flows (Catalog, PDP, Cart, Checkout, Orders) including color contrast and screen-reader support for image-heavy galleries.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [8, 9, 11, 13, 19],
+        "details": "Integrate axe-core into CI; manual screen-reader testing for Cart and Checkout.",
+        "testStrategy": "Automated axe-core scan passes with zero critical violations.",
+        "subtasks": []
+      },
+      {
+        "id": 24,
+        "title": "Performance testing and tuning",
+        "description": "Ensure Product Catalog/Pricing APIs respond < 800ms and system supports 10,000 concurrent sessions; frontend meets LCP < 2.5s, TTI < 3.5s targets.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [7, 8, 9],
+        "details": "Backend: JPA pagination, caching for gold rate reads. Frontend: lazy loading, route-level code splitting, Lighthouse CI budgets.",
+        "testStrategy": "Load testing (e.g., k6) against catalog/pricing endpoints; Lighthouse CI report meets budget thresholds.",
+        "subtasks": []
+      },
+      {
+        "id": 25,
+        "title": "Edge case handling (FRD Section 3.4)",
+        "description": "Implement handling for gold rate API outage fallback, price-lock expiry during 3D-Secure payment, out-of-stock notifications, and transit exception alerts.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [5, 10, 15, 17],
+        "details": "WebSocket/notification for out-of-stock; honor locked price if payment initiated before expiry; ops alert + insurance claim trigger on transit exception.",
+        "testStrategy": "Scenario-based integration tests for each edge case listed in FRD Section 3.4.",
+        "subtasks": []
+      },
+      {
+        "id": 26,
+        "title": "Set up CI/CD pipeline",
+        "description": "Configure CI (lint, unit/integration tests, build) on PR, and CD (auto-deploy to Staging on merge to develop, manual-approval deploy to Production on merge/tag to main).",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [1, 2],
+        "details": "Per Frontend TDD Section 7.5; include Flyway migration step for backend deploys.",
+        "testStrategy": "Verify pipeline blocks merge on failing tests/lint; verify successful deploy to staging environment.",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2026-08-17T00:00:00.000Z",
+      "updated": "2026-08-17T00:00:00.000Z",
+      "description": "Tasks for master context",
+      "projectName": "GPEcommerce",
+      "totalTasks": 26,
+      "sourceDocs": ["docs/FRD.md", "docs/TDD.md", "docs/Frontend TDD.md"]
+    }
+  }
+}

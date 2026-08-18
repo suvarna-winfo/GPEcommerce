@@ -26,6 +26,7 @@ public class ProductController {
             @RequestParam(required = false) Karatage karatage,
             Pageable pageable
     ) {
+        System.out.println("++++++++++++ started controllerApplication started ++++++++++++");
         return productService.search(category, metalType, karatage, pageable);
     }
 
