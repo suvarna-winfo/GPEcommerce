@@ -65,18 +65,10 @@ public class CartService {
         cart.setStatus(CartStatus.LOCKED);
         cart.setPriceLockExpiresAt(Instant.now().plus(priceLockMinutes, ChronoUnit.MINUTES));
         Cart saved = cartRepository.save(cart);
-         Cart savedCart = cartRepository
-            .findCartWithItems(cart.getId())
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("Cart not found"));
-            System.out.println("++++++++++++ cart service ++++++++++++");
-            System.out.println("Cart ID: " + savedCart.getId());
-            System.out.println("User ID: " + savedCart.getUser().getId());
-            System.out.println("Items: " + savedCart.getItems());
-            System.out.println("Item count: " + savedCart.getItems().size());      
-            return toDto(saved);
-                }
+        return toDto(saved);
+    }
 
+    @Transactional(readOnly = true)
     public CartDTO getActiveCart(UUID customerId) {
         Cart cart = cartRepository.findFirstByCustomerIdAndStatusOrderByCreatedAtDesc(customerId, CartStatus.LOCKED)
                 .or(() -> cartRepository.findFirstByCustomerIdAndStatusOrderByCreatedAtDesc(customerId, CartStatus.ACTIVE))
@@ -85,6 +77,7 @@ public class CartService {
         return toDto(cart);
     }
 
+    @Transactional(readOnly = true)
     public Cart getEntity(UUID cartId) {
         Cart cart = cartRepository.findById(cartId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cart not found: " + cartId));
@@ -120,9 +113,7 @@ public class CartService {
         return cartRepository.save(cart);
     }
     
-    @Transactional(readOnly = true)
     private CartDTO toDto(Cart cart) {
-        System.out.println("Converting cart to DTO: " + cart);
         List<CartDTO.CartItemDTO> items = cart.getItems().stream()
                 .map(i -> new CartDTO.CartItemDTO(i.getProduct().getId(), i.getProduct().getName(), i.getQuantity(), i.getLockedUnitPrice()))
                 .toList();
